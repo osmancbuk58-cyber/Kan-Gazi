@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Pediatrik kan gazı yorumcusu">
+<title>Kan Gazı · Cep</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c232c;
+    --border: #2a3038;
+    --border-strong: #3a424c;
+    --text: #e6edf3;
+    --text-mute: #8b949e;
+    --text-dim: #6e7681;
+    --accent: #7ee2c1;
+    --accent-dim: #4d9b86;
+    --warn: #d4a574;
+    --crit: #e06c75;
+    --info: #79c0ff;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+
+  .header-inner { max-width: 880px; margin: 0 auto; padding: 14px 16px; }
+
+  .brand {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-left { display: flex; align-items: baseline; gap: 10px; }
+
+  .brand-mark {
+    font-family: var(--mono); font-weight: 700; font-size: 17px;
+    color: var(--accent); letter-spacing: -0.02em;
+  }
+  .brand-mark::before { content: '▍'; margin-right: 6px; color: var(--accent); }
+
+  .brand-sub {
+    font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+
+  .btn-reset {
+    background: none; border: 1px solid var(--border); color: var(--text-mute);
+    font-family: var(--mono); font-size: 11px; padding: 5px 10px;
+    border-radius: 5px; cursor: pointer; letter-spacing: 0.04em;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-reset:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 18px 16px 80px; }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 14px;
+  }
+
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 4px; gap: 12px;
+  }
+
+  .card-title {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.02em; text-transform: uppercase;
+  }
+
+  .card-tag {
+    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  .card-desc {
+    font-size: 12.5px; color: var(--text-mute); margin-top: 8px;
+    line-height: 1.55;
+  }
+
+  /* segmented seçici */
+  .seg-row {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .seg-group {
+    display: flex; flex-direction: column; gap: 6px; flex: 1;
+    min-width: 140px;
+  }
+
+  .seg-label {
+    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  .seg {
+    display: flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    background: none; border: none; color: var(--text-mute);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    padding: 7px 8px; border-radius: 4px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-elev-2);
+    color: var(--accent);
+  }
+
+  /* parametre grid */
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-top: 12px;
+  }
+
+  @media (max-width: 540px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  label {
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute);
+    letter-spacing: 0.03em; display: flex;
+    justify-content: space-between; align-items: baseline;
+  }
+
+  .unit { font-size: 9.5px; color: var(--text-dim); }
+  .req { color: var(--accent-dim); font-size: 9px; }
+
+  input[type="number"], select {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 9px 11px; border-radius: 5px;
+    font-family: var(--mono); font-size: 14px; width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus {
+    outline: none; border-color: var(--accent-dim); background: var(--bg-elev-2);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px;
+  }
+
+  /* Yorum bölümü */
+  .analysis { display: none; }
+  .analysis.show { display: block; }
+
+  .step {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 10px;
+    position: relative;
+  }
+
+  .step-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .step-num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent-dim); font-weight: 700;
+    letter-spacing: 0.06em;
+    width: 26px; flex-shrink: 0;
+  }
+
+  .step-title {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .step-content {
+    padding-left: 36px;
+  }
+
+  .verdict {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block; padding: 4px 11px; border-radius: 4px;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .badge.ok    { background: rgba(126, 226, 193, 0.15); color: var(--accent); }
+  .badge.warn  { background: rgba(212, 165, 116, 0.15); color: var(--warn); }
+  .badge.crit  { background: rgba(224, 108, 117, 0.15); color: var(--crit); }
+  .badge.info  { background: rgba(121, 192, 255, 0.15); color: var(--info); }
+  .badge.mute  { background: rgba(139, 148, 158, 0.1); color: var(--text-mute); }
+
+  .verdict-detail {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--text-mute);
+  }
+
+  .body-text {
+    font-size: 13px; color: var(--text-mute); line-height: 1.6;
+  }
+  .body-text strong { color: var(--text); font-weight: 600; }
+  .body-text .num { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+  .calc-row {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    margin-top: 4px; line-height: 1.6;
+  }
+  .calc-row .v { color: var(--accent); font-weight: 600; }
+
+  .body-text ul {
+    margin: 6px 0 0 18px; padding: 0; line-height: 1.6;
+  }
+  .body-text li { margin-bottom: 2px; }
+
+  .neighbor-link {
+    display: inline-block; margin-top: 8px;
+    padding: 6px 12px; background: var(--bg-elev-2);
+    border: 1px solid var(--accent-dim); border-radius: 5px;
+    color: var(--accent); font-family: var(--mono); font-size: 11.5px;
+    text-decoration: none; letter-spacing: 0.03em;
+    transition: background 0.15s;
+  }
+  .neighbor-link:hover { background: rgba(126, 226, 193, 0.08); }
+  .neighbor-link::before { content: '→ '; }
+
+  /* hint mesajı */
+  .hint-msg {
+    text-align: center; padding: 20px;
+    background: var(--bg-elev); border: 1px dashed var(--border);
+    border-radius: 8px; color: var(--text-mute);
+    font-family: var(--mono); font-size: 12.5px;
+    margin-top: 14px;
+  }
+  .hint-msg.show { display: block; }
+
+  .small-note {
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  .foot {
+    text-align: center; padding: 24px 16px;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .ref-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px; margin-top: 4px;
+  }
+  .ref-table td {
+    padding: 4px 8px; color: var(--text-mute);
+  }
+  .ref-table td:first-child {
+    font-family: var(--mono); color: var(--text-dim);
+    width: 60%;
+  }
+  .ref-table td:last-child {
+    font-family: var(--mono); color: var(--text); text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-left">
+        <span class="brand-mark">kan gazı · cep</span>
+        <span class="brand-sub">pediatri / venöz · arter</span>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- KART 1: Hasta tipi -->
+  <div class="card">
+    <div class="seg-row">
+      <div class="seg-group">
+        <div class="seg-label">Örnek tipi</div>
+        <div class="seg" id="seg-tip">
+          <button class="seg-btn active" data-tip="art">Arter</button>
+          <button class="seg-btn" data-tip="ven">Venöz</button>
+          <button class="seg-btn" data-tip="kap">Kapiller</button>
+        </div>
+      </div>
+      <div class="seg-group">
+        <div class="seg-label">Yaş grubu</div>
+        <div class="seg" id="seg-yas">
+          <button class="seg-btn" data-yas="yd">Yenidoğan</button>
+          <button class="seg-btn" data-yas="sut">Süt çocuğu</button>
+          <button class="seg-btn active" data-yas="cocuk">Çocuk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 2: Zorunlu -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Asit-Baz <span class="req">[zorunlu]</span></div>
+      <span class="card-tag">pH · pCO2 · HCO3</span>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>pH</label>
+        <input type="number" step="any" id="ph" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>pCO2 <span class="unit">mmHg</span></label>
+        <input type="number" step="any" id="pco2" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>HCO3 <span class="unit">mEq/L</span></label>
+        <input type="number" step="any" id="hco3" inputmode="decimal">
+      </div>
+    </div>
+  </div>
+
+  <!-- KART 3: Opsiyonel -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Ek Parametreler <span class="req">[opsiyonel]</span></div>
+      <span class="card-tag">AG · etiyoloji</span>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>Na <span class="unit">mEq/L</span></label>
+        <input type="number" step="any" id="na" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Cl <span class="unit">mEq/L</span></label>
+        <input type="number" step="any" id="cl" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>K <span class="unit">mEq/L</span></label>
+        <input type="number" step="any" id="k" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Albümin <span class="unit">g/dL</span></label>
+        <input type="number" step="any" id="alb" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Laktat <span class="unit">mmol/L</span></label>
+        <input type="number" step="any" id="lac" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Glukoz <span class="unit">mg/dL</span></label>
+        <input type="number" step="any" id="glu" inputmode="decimal">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Keton</label>
+        <select id="keton">
+          <option value="0">—</option>
+          <option value="1">Pozitif (kan/idrar)</option>
+          <option value="0.5">Eser</option>
+          <option value="-1">Negatif</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- HINT -->
+  <div class="hint-msg" id="hint">
+    pH, pCO2 ve HCO3 girince yorum otomatik açılır.
+  </div>
+
+  <!-- YORUM -->
+  <div class="analysis" id="analysis">
+
+    <!-- ADIM 1: Birincil bozukluk -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">01</div>
+        <div class="step-title">Birincil Bozukluk</div>
+      </div>
+      <div class="step-content">
+        <div class="verdict">
+          <span class="badge" id="primary-badge">—</span>
+          <span class="verdict-detail" id="primary-detail"></span>
+        </div>
+        <div class="body-text" id="primary-text"></div>
+      </div>
+    </div>
+
+    <!-- ADIM 2: Kompansasyon -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">02</div>
+        <div class="step-title">Kompansasyon</div>
+      </div>
+      <div class="step-content">
+        <div class="verdict">
+          <span class="badge" id="comp-badge">—</span>
+        </div>
+        <div class="calc-row" id="comp-calc"></div>
+        <div class="body-text" id="comp-text"></div>
+      </div>
+    </div>
+
+    <!-- ADIM 3: Anyon açığı -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">03</div>
+        <div class="step-title">Anyon Açığı</div>
+      </div>
+      <div class="step-content">
+        <div class="verdict">
+          <span class="badge" id="ag-badge">—</span>
+        </div>
+        <div class="calc-row" id="ag-calc"></div>
+        <div class="body-text" id="ag-text"></div>
+      </div>
+    </div>
+
+    <!-- ADIM 4: Delta-delta -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">04</div>
+        <div class="step-title">Delta-Delta (Mikst Paterni)</div>
+      </div>
+      <div class="step-content">
+        <div class="verdict">
+          <span class="badge" id="dd-badge">—</span>
+        </div>
+        <div class="calc-row" id="dd-calc"></div>
+        <div class="body-text" id="dd-text"></div>
+      </div>
+    </div>
+
+    <!-- ADIM 5: Etiyoloji -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">05</div>
+        <div class="step-title">Etiyoloji</div>
+      </div>
+      <div class="step-content">
+        <div class="body-text" id="etyo-text"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REFERANS -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Referans Aralık</div>
+      <span class="card-tag" id="ref-tag">arter / çocuk</span>
+    </div>
+    <table class="ref-table" id="ref-table"></table>
+    <div class="small-note" id="ref-note"></div>
+  </div>
+
+  <div class="foot">
+    kan gazı · cep · v0.1 · pediatri
+  </div>
+
+</main>
+
+<script>
+/* ============================================================
+   KAN GAZI · CEP — Pediatrik kan gazı yorumcusu
+   ============================================================ */
+
+let tip = 'art';
+let yas = 'cocuk';
+
+/* Referans aralıkları */
+const REFS = {
+  art_cocuk: { ph: [7.35, 7.45], pco2: [35, 45], hco3: [22, 26] },
+  art_sut:   { ph: [7.35, 7.45], pco2: [35, 45], hco3: [22, 26] },
+  art_yd:    { ph: [7.30, 7.40], pco2: [30, 40], hco3: [18, 22] },
+  ven_cocuk: { ph: [7.31, 7.41], pco2: [40, 50], hco3: [23, 28] },
+  ven_sut:   { ph: [7.31, 7.41], pco2: [40, 50], hco3: [23, 28] },
+  ven_yd:    { ph: [7.27, 7.37], pco2: [38, 48], hco3: [19, 23] },
+  kap_cocuk: { ph: [7.34, 7.44], pco2: [36, 46], hco3: [22, 26] },
+  kap_sut:   { ph: [7.34, 7.44], pco2: [36, 46], hco3: [22, 26] },
+  kap_yd:    { ph: [7.30, 7.40], pco2: [32, 42], hco3: [18, 22] }
+};
+
+/* ---------- segmented butonlar ---------- */
+document.querySelectorAll('#seg-tip .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#seg-tip .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    tip = b.dataset.tip;
+    updateRefTable();
+    analyze();
+  });
+});
+
+document.querySelectorAll('#seg-yas .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#seg-yas .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    yas = b.dataset.yas;
+    updateRefTable();
+    analyze();
+  });
+});
+
+/* ---------- yardımcılar ---------- */
+function fmt(n, d) {
+  if (!isFinite(n)) return '—';
+  if (d !== undefined) return n.toFixed(d);
+  if (Math.abs(n) >= 100) return n.toFixed(0);
+  if (Math.abs(n) >= 10) return n.toFixed(1);
+  return n.toFixed(2);
+}
+
+function getRef() {
+  return REFS[`${tip}_${yas}`];
+}
+
+function tipName() {
+  return tip === 'art' ? 'arter' : tip === 'ven' ? 'venöz' : 'kapiller';
+}
+
+function yasName() {
+  return yas === 'yd' ? 'yenidoğan' : yas === 'sut' ? 'süt çocuğu' : 'çocuk';
+}
+
+/* ---------- referans tablosu ---------- */
+function updateRefTable() {
+  const r = getRef();
+  document.getElementById('ref-tag').textContent = `${tipName()} / ${yasName()}`;
+  document.getElementById('ref-table').innerHTML = `
+    <tr><td>pH</td><td>${r.ph[0].toFixed(2)} – ${r.ph[1].toFixed(2)}</td></tr>
+    <tr><td>pCO2 (mmHg)</td><td>${r.pco2[0]} – ${r.pco2[1]}</td></tr>
+    <tr><td>HCO3 (mEq/L)</td><td>${r.hco3[0]} – ${r.hco3[1]}</td></tr>
+    <tr><td>AG (Na − Cl − HCO3)</td><td>8 – 12</td></tr>
+    <tr><td>Laktat (mmol/L)</td><td>&lt; 2</td></tr>
+  `;
+  let note = '';
+  if (tip === 'ven') {
+    note = 'Venöz değerler: pH ~0.03 düşük, pCO2 ~5 yüksek, HCO3 ~1-2 yüksek (arterle kıyasla). Şok/dolaşım bozukluğunda venöz-arter farkı açılır.';
+  } else if (tip === 'kap') {
+    note = 'Kapiller değerler arterye yakındır; ısıtılmamış topuktan alındığında venöze kayar. Saturasyon güvenilir değildir.';
+  } else {
+    note = 'Arteryel referans aralık. pO2 ve sO2 yorumu için ek parametre gerekir.';
+  }
+  if (yas === 'yd') {
+    note += ' Yenidoğanda fizyolojik HCO3 düşük (18-22), pH alt sınırı 7.30.';
+  }
+  document.getElementById('ref-note').textContent = note;
+}
+
+/* ============================================================
+   ANALİZ
+   ============================================================ */
+
+function analyze() {
+  const ph = parseFloat(document.getElementById('ph').value);
+  const pco2 = parseFloat(document.getElementById('pco2').value);
+  const hco3 = parseFloat(document.getElementById('hco3').value);
+
+  const ana = document.getElementById('analysis');
+  const hint = document.getElementById('hint');
+
+  if (!isFinite(ph) || !isFinite(pco2) || !isFinite(hco3)) {
+    ana.classList.remove('show');
+    hint.style.display = 'block';
+    return;
+  }
+
+  ana.classList.add('show');
+  hint.style.display = 'none';
+
+  /* opsiyonel parametreler */
+  const na = parseFloat(document.getElementById('na').value);
+  const cl = parseFloat(document.getElementById('cl').value);
+  const k = parseFloat(document.getElementById('k').value);
+  const alb = parseFloat(document.getElementById('alb').value);
+  const lac = parseFloat(document.getElementById('lac').value);
+  const glu = parseFloat(document.getElementById('glu').value);
+  const keton = parseFloat(document.getElementById('keton').value);
+
+  /* ====== ADIM 1: BİRİNCİL BOZUKLUK ====== */
+  const ref = getRef();
+  const phLow = ref.ph[0], phHigh = ref.ph[1];
+  const pco2Low = ref.pco2[0], pco2High = ref.pco2[1];
+  const hco3Low = ref.hco3[0], hco3High = ref.hco3[1];
+
+  let primary = '';
+  let primaryDesc = '';
+  let primaryBadge = 'mute';
+  let primaryText = '';
+
+  const phMid = (phLow + phHigh) / 2;
+  const co2Mid = (pco2Low + pco2High) / 2;
+  const hco3Mid = (hco3Low + hco3High) / 2;
+
+  const acidemia = ph < phLow;
+  const alkalemia = ph > phHigh;
+  const phNormal = !acidemia && !alkalemia;
+
+  /* Birincili belirle: pH yönü + hangisi daha sapmış (HCO3 vs pCO2) */
+  const hco3Dev = (hco3 - hco3Mid);  // + alkaloz, - asidoz
+  const pco2Dev = (pco2 - co2Mid);    // + asidoz (resp), - alkaloz (resp)
+
+  if (acidemia) {
+    /* Asidemi: HCO3 düşük → metabolik · pCO2 yüksek → respiratuvar */
+    if (hco3 < hco3Low && pco2 > pco2High) {
+      primary = 'Mikst asidoz';
+      primaryDesc = 'metabolik + respiratuvar';
+      primaryBadge = 'crit';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> (asidemi) · HCO3 <span class="num">${fmt(hco3)}</span> düşük <strong>ve</strong> pCO2 <span class="num">${fmt(pco2)}</span> yüksek. <strong>İki primer bozukluk birlikte</strong> — kardiyopulmoner arrest, ağır sepsis, intoksikasyon, status asthmaticus.`;
+    } else if (hco3 < hco3Low) {
+      primary = 'Metabolik asidoz';
+      primaryDesc = 'HCO3 ↓';
+      primaryBadge = 'crit';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> · HCO3 <span class="num">${fmt(hco3)}</span> (düşük) birincil. pCO2 <span class="num">${fmt(pco2)}</span> kompansasyon için düşmeli.`;
+    } else if (pco2 > pco2High) {
+      primary = 'Respiratuvar asidoz';
+      primaryDesc = 'pCO2 ↑';
+      primaryBadge = 'crit';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> · pCO2 <span class="num">${fmt(pco2)}</span> (yüksek) birincil. HCO3 <span class="num">${fmt(hco3)}</span> kompansasyon için yükselmeli (akut+1, kronik+3.5 per 10).`;
+    } else {
+      primary = 'Asidemi · belirsiz';
+      primaryDesc = 'pH düşük · HCO3 ve pCO2 normal';
+      primaryBadge = 'warn';
+      primaryText = `pH düşük ama hem HCO3 hem pCO2 normal sınırda. Erken bozukluk, örnek hatası, veya ölçüm bağlamı.`;
+    }
+  } else if (alkalemia) {
+    if (hco3 > hco3High && pco2 < pco2Low) {
+      primary = 'Mikst alkaloz';
+      primaryDesc = 'metabolik + respiratuvar';
+      primaryBadge = 'warn';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> (alkalemi) · HCO3 <span class="num">${fmt(hco3)}</span> yüksek <strong>ve</strong> pCO2 <span class="num">${fmt(pco2)}</span> düşük. <strong>İki primer bozukluk</strong> — kusma + sepsis, kusma + mekanik ventilasyon, vb.`;
+    } else if (hco3 > hco3High) {
+      primary = 'Metabolik alkaloz';
+      primaryDesc = 'HCO3 ↑';
+      primaryBadge = 'warn';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> · HCO3 <span class="num">${fmt(hco3)}</span> (yüksek) birincil. pCO2 <span class="num">${fmt(pco2)}</span> kompansasyon için yükselmeli (~0.7 per HCO3).`;
+    } else if (pco2 < pco2Low) {
+      primary = 'Respiratuvar alkaloz';
+      primaryDesc = 'pCO2 ↓';
+      primaryBadge = 'warn';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> · pCO2 <span class="num">${fmt(pco2)}</span> (düşük) birincil. HCO3 <span class="num">${fmt(hco3)}</span> kompansasyon için düşmeli (akut −2, kronik −5 per 10).`;
+    } else {
+      primary = 'Alkalemi · belirsiz';
+      primaryDesc = 'pH yüksek · HCO3 ve pCO2 normal';
+      primaryBadge = 'info';
+      primaryText = `pH yüksek ama HCO3 ve pCO2 normal sınırda. Hafif erken bozukluk.`;
+    }
+  } else {
+    /* pH normal — gizli mikst olabilir */
+    if (hco3 < hco3Low && pco2 < pco2Low) {
+      primary = 'Mikst (kompanze)';
+      primaryDesc = 'metabolik asidoz + respiratuvar alkaloz';
+      primaryBadge = 'warn';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> normal ama HCO3 <span class="num">${fmt(hco3)}</span> düşük <strong>ve</strong> pCO2 <span class="num">${fmt(pco2)}</span> düşük. <strong>İki zıt yönlü bozukluk pH'ı dengelemiş</strong> — sepsis + erken kompansasyon, salisilat, hepatik yetmezlik.`;
+    } else if (hco3 > hco3High && pco2 > pco2High) {
+      primary = 'Mikst (kompanze)';
+      primaryDesc = 'metabolik alkaloz + respiratuvar asidoz';
+      primaryBadge = 'warn';
+      primaryText = `pH <span class="num">${fmt(ph)}</span> normal · HCO3 yüksek <strong>ve</strong> pCO2 yüksek. Kronik CO2 retansiyonu + diüretik / kusma kombinasyonu.`;
+    } else {
+      primary = 'Normal';
+      primaryDesc = '';
+      primaryBadge = 'ok';
+      primaryText = `pH <span class="num">${fmt(ph)}</span>, pCO2 <span class="num">${fmt(pco2)}</span>, HCO3 <span class="num">${fmt(hco3)}</span> — referans aralıkta. Asit-baz bozukluğu yok.`;
+    }
+  }
+
+  document.getElementById('primary-badge').textContent = primary;
+  document.getElementById('primary-badge').className = 'badge ' + primaryBadge;
+  document.getElementById('primary-detail').textContent = primaryDesc;
+  document.getElementById('primary-text').innerHTML = primaryText;
+
+  /* ====== ADIM 2: KOMPANSASYON ====== */
+  let compBadge = 'mute';
+  let compCalc = '';
+  let compText = '';
+
+  if (primary === 'Normal') {
+    compBadge = 'mute';
+    compText = 'Birincil bozukluk yok — kompansasyon değerlendirmesi gerekmez.';
+  } else if (primary.startsWith('Mikst')) {
+    compBadge = 'mute';
+    compText = 'Mikst bozuklukta klasik kompansasyon formülleri uygulanmaz. Delta-delta\'ya bak.';
+  } else if (primary === 'Metabolik asidoz') {
+    /* Winter: pCO2 = 1.5×HCO3 + 8 ± 2 */
+    const expected = 1.5 * hco3 + 8;
+    const lo = expected - 2, hi = expected + 2;
+    compCalc = `Winter: <span class="v">pCO2 = 1.5×${fmt(hco3)} + 8 = ${fmt(expected)}</span> ± 2 (beklenen <span class="v">${fmt(lo)}–${fmt(hi)}</span>) · ölçülen <span class="v">${fmt(pco2)}</span>`;
+    if (pco2 < lo) {
+      compBadge = 'warn';
+      compText = 'Ölçülen pCO2 beklenenden <strong>düşük</strong> → <strong>ek respiratuvar alkaloz</strong> (sepsis, salisilat, ajitasyon, mekanik ventilasyon ayarı, CNS).';
+    } else if (pco2 > hi) {
+      compBadge = 'crit';
+      compText = 'Ölçülen pCO2 beklenenden <strong>yüksek</strong> → <strong>ek respiratuvar asidoz</strong> / yetersiz kompansasyon. Yorgun hasta, CNS depresyonu, kas zayıflığı, havayolu.';
+    } else {
+      compBadge = 'ok';
+      compText = 'Kompansasyon beklenen aralıkta. Saf metabolik asidoz.';
+    }
+  } else if (primary === 'Metabolik alkaloz') {
+    /* pCO2 = 0.7×HCO3 + 21 (±5) */
+    const expected = 0.7 * hco3 + 21;
+    const lo = expected - 5, hi = expected + 5;
+    compCalc = `<span class="v">pCO2 = 0.7×${fmt(hco3)} + 21 = ${fmt(expected)}</span> ± 5 (beklenen <span class="v">${fmt(lo)}–${fmt(hi)}</span>) · ölçülen <span class="v">${fmt(pco2)}</span>`;
+    if (pco2 < lo) {
+      compBadge = 'warn';
+      compText = 'pCO2 beklenenden düşük → ek respiratuvar alkaloz.';
+    } else if (pco2 > hi) {
+      compBadge = 'warn';
+      compText = 'pCO2 beklenenden yüksek → ek respiratuvar asidoz / aşırı kompansasyon.';
+    } else {
+      compBadge = 'ok';
+      compText = 'Kompansasyon beklenen aralıkta.';
+    }
+  } else if (primary === 'Respiratuvar asidoz') {
+    /* Akut: ΔHCO3 = ΔpCO2/10 · Kronik: ΔHCO3 = 3.5×ΔpCO2/10 */
+    const dPco2 = pco2 - 40;
+    const expAkut = 24 + dPco2 / 10;
+    const expKronik = 24 + 3.5 * dPco2 / 10;
+    compCalc = `Akut beklenen HCO3: <span class="v">${fmt(expAkut)}</span> · Kronik: <span class="v">${fmt(expKronik)}</span> · ölçülen <span class="v">${fmt(hco3)}</span>`;
+    if (hco3 < expAkut - 2) {
+      compBadge = 'warn';
+      compText = 'HCO3 akut kompansasyondan da düşük → <strong>ek metabolik asidoz</strong>.';
+    } else if (Math.abs(hco3 - expAkut) < 2) {
+      compBadge = 'ok';
+      compText = '<strong>Akut</strong> respiratuvar asidoz paterni.';
+    } else if (Math.abs(hco3 - expKronik) < 3) {
+      compBadge = 'ok';
+      compText = '<strong>Kronik</strong> respiratuvar asidoz paterni (renal kompansasyon tam).';
+    } else if (hco3 > expKronik + 3) {
+      compBadge = 'warn';
+      compText = 'HCO3 kronik kompansasyondan da yüksek → <strong>ek metabolik alkaloz</strong> (diüretik, kusma).';
+    } else {
+      compBadge = 'info';
+      compText = 'Akut-kronik geçiş paterni.';
+    }
+  } else if (primary === 'Respiratuvar alkaloz') {
+    const dPco2 = 40 - pco2;
+    const expAkut = 24 - 2 * dPco2 / 10;
+    const expKronik = 24 - 5 * dPco2 / 10;
+    compCalc = `Akut beklenen HCO3: <span class="v">${fmt(expAkut)}</span> · Kronik: <span class="v">${fmt(expKronik)}</span> · ölçülen <span class="v">${fmt(hco3)}</span>`;
+    if (hco3 < expKronik - 3) {
+      compBadge = 'warn';
+      compText = 'HCO3 kronik kompansasyondan da düşük → ek metabolik asidoz.';
+    } else if (Math.abs(hco3 - expAkut) < 2) {
+      compBadge = 'ok';
+      compText = '<strong>Akut</strong> respiratuvar alkaloz paterni.';
+    } else if (Math.abs(hco3 - expKronik) < 3) {
+      compBadge = 'ok';
+      compText = '<strong>Kronik</strong> respiratuvar alkaloz paterni.';
+    } else {
+      compBadge = 'info';
+      compText = 'Geçiş paterni.';
+    }
+  }
+
+  document.getElementById('comp-badge').textContent = compBadge === 'mute' ? '—' : compBadge === 'ok' ? 'Uygun' : compBadge === 'warn' ? 'Sapmış' : compBadge === 'crit' ? 'Belirgin sapma' : 'Geçiş';
+  document.getElementById('comp-badge').className = 'badge ' + compBadge;
+  document.getElementById('comp-calc').innerHTML = compCalc;
+  document.getElementById('comp-text').innerHTML = compText;
+
+  /* ====== ADIM 3: ANYON AÇIĞI ====== */
+  let agBadge = 'mute';
+  let agCalc = '';
+  let agText = '';
+  let agValue = null;
+  let agCorrected = null;
+
+  if (isFinite(na) && isFinite(cl)) {
+    agValue = na - (cl + hco3);
+    agCalc = `AG = <span class="v">${fmt(na)}</span> − (<span class="v">${fmt(cl)}</span> + <span class="v">${fmt(hco3)}</span>) = <span class="v">${fmt(agValue)}</span>`;
+    if (isFinite(alb)) {
+      agCorrected = agValue + 2.5 * (4 - alb);
+      agCalc += `<br>Düzeltilmiş AG (albümin <span class="v">${fmt(alb)}</span> g/dL) = <span class="v">${fmt(agCorrected)}</span>`;
+    }
+    const refAG = agCorrected !== null ? agCorrected : agValue;
+    if (refAG > 12) {
+      agBadge = 'crit';
+      agText = `<strong>Yüksek AG asidoz</strong>. ${refAG > 20 ? 'Belirgin yüksek — ' : ''}Etiyoloji adımına bak.`;
+    } else if (refAG < 4) {
+      agBadge = 'warn';
+      agText = 'AG düşük — hipoalbuminemi (düzeltilmemişse), hipergamaglobulinemi (MM), Li, Br intoksikasyonu.';
+    } else {
+      agBadge = 'ok';
+      agText = 'AG normal aralıkta (8–12).';
+    }
+  } else {
+    agBadge = 'mute';
+    agCalc = 'AG için Na ve Cl gir.';
+    agText = '';
+  }
+
+  document.getElementById('ag-badge').textContent = agValue !== null ? `${fmt(agValue)} mEq/L` : '—';
+  document.getElementById('ag-badge').className = 'badge ' + agBadge;
+  document.getElementById('ag-calc').innerHTML = agCalc;
+  document.getElementById('ag-text').innerHTML = agText;
+
+  /* ====== ADIM 4: DELTA-DELTA ====== */
+  let ddBadge = 'mute';
+  let ddCalc = '';
+  let ddText = '';
+
+  if (agValue !== null && (primary === 'Metabolik asidoz' || primary.startsWith('Mikst'))) {
+    const refAG = agCorrected !== null ? agCorrected : agValue;
+    const dAG = refAG - 12;
+    const dHCO3 = 24 - hco3;
+    if (dHCO3 > 0 && dAG > 0) {
+      const ratio = dAG / dHCO3;
+      ddCalc = `ΔAG = <span class="v">${fmt(refAG)}</span> − 12 = <span class="v">${fmt(dAG)}</span> · ΔHCO3 = 24 − <span class="v">${fmt(hco3)}</span> = <span class="v">${fmt(dHCO3)}</span> · Oran = <span class="v">${fmt(ratio)}</span>`;
+      if (ratio < 0.4) {
+        ddBadge = 'warn';
+        ddText = '<strong>Saf hiperkloremik (non-AG) asidoz</strong>. RTA, ishal, asetazolamid, sıvı resüsitasyonu sonrası dilüsyonel asidoz.';
+      } else if (ratio < 1) {
+        ddBadge = 'warn';
+        ddText = '<strong>Mikst paterni</strong>: yüksek AG asidoz + non-AG asidoz birlikte. DKA + diyare, laktik asidoz + RTA, vb.';
+      } else if (ratio <= 2) {
+        ddBadge = 'ok';
+        ddText = '<strong>Saf yüksek AG asidoz</strong>.';
+      } else {
+        ddBadge = 'warn';
+        ddText = '<strong>Yüksek AG asidoz + metabolik alkaloz</strong> (veya altta yatan kronik respiratuvar asidoz). Kusma + DKA, diüretik + sepsis, vb.';
+      }
+    } else {
+      ddCalc = '';
+      ddText = 'Anlamlı asidoz yok — delta-delta uygulanmaz.';
+    }
+  } else {
+    ddText = primary === 'Normal' ? 'Asit-baz bozukluğu yok.' : agValue === null ? 'Na ve Cl gerekli.' : 'Metabolik asidoz olmadığında delta-delta uygulanmaz.';
+  }
+
+  document.getElementById('dd-badge').textContent = ddBadge === 'mute' ? '—' : ddBadge === 'ok' ? 'Saf yüksek AG' : 'Mikst';
+  document.getElementById('dd-badge').className = 'badge ' + ddBadge;
+  document.getElementById('dd-calc').innerHTML = ddCalc;
+  document.getElementById('dd-text').innerHTML = ddText;
+
+  /* ====== ADIM 5: ETİYOLOJİ ====== */
+  let etyoText = '';
+  const isHighAG = agValue !== null && (agCorrected !== null ? agCorrected : agValue) > 12;
+  const isMetAsi = primary === 'Metabolik asidoz' || primary.startsWith('Mikst');
+  const refAG = agCorrected !== null ? agCorrected : agValue;
+
+  /* Otomatik DKA tanıma */
+  let dkaSuspect = false;
+  if (isHighAG && isMetAsi && isFinite(glu) && glu > 200 && (keton === 1 || keton === 0.5)) {
+    dkaSuspect = true;
+  }
+
+  if (dkaSuspect) {
+    etyoText += `<div style="margin-bottom:10px;"><span class="badge crit">DKA paterni</span></div>`;
+    etyoText += `<strong>Diyabetik ketoasidoz</strong>: glukoz <span class="num">${fmt(glu)}</span> mg/dL + keton (+) + yüksek AG asidoz. `;
+    etyoText += `<a class="neighbor-link" href="https://osmancbuk58-cyber.github.io/dka-cep/" target="_blank">DKA Cep'e geç</a><br><br>`;
+  }
+
+  /* Salisilat şüphesi: resp alk + met asid (yüksek AG) */
+  if (primary === 'Respiratuvar alkaloz' && isHighAG) {
+    etyoText += `<div style="margin-bottom:8px;"><span class="badge warn">Salisilat şüphesi</span></div>`;
+    etyoText += `Klasik patern: erken respiratuvar alkaloz + sonra yüksek AG metabolik asidoz. <strong>Salisilat düzeyi iste</strong>, anamnez (aspirin, methyl salicylate, wintergreen yağı, antiromatizmal merhem).<br><br>`;
+  }
+  if (primary && primary.startsWith('Mikst') && primary.includes('met') && isHighAG && pco2 < pco2Low) {
+    etyoText += `<div style="margin-bottom:8px;"><span class="badge warn">Salisilat / sepsis şüphesi</span></div>`;
+    etyoText += `Yüksek AG metabolik asidoz + respiratuvar alkaloz beraber. Salisilat intoksikasyonu klasik patern. Sepsis de bu paterni verir.<br><br>`;
+  }
+
+  if (primary === 'Normal') {
+    etyoText += 'Asit-baz bozukluğu yok. Klinik bağlamı değerlendir.';
+  } else if (primary === 'Metabolik asidoz' || primary.startsWith('Mikst')) {
+    if (isHighAG) {
+      if (!dkaSuspect) {
+        etyoText += `<strong>Yüksek AG asidoz nedenleri (MUDPILES):</strong><ul>`;
+        if (isFinite(lac) && lac > 2) {
+          etyoText += `<li><strong>Laktik asidoz</strong> (laktat <span class="num">${fmt(lac)}</span>) — sepsis, perfüzyon bozukluğu, mezenter iskemi, mitokondri toksisitesi (metformin, NRTI, propofol infüzyon), uzun süreli nöbet, ağır anemi.</li>`;
+        } else if (!isFinite(lac)) {
+          etyoText += `<li><strong>Laktik asidoz</strong> — sepsis, perfüzyon bozukluğu. Laktat iste.</li>`;
+        }
+        if (!isFinite(glu) || glu < 200) {
+          etyoText += `<li><strong>Ketoasidoz</strong> — DKA (glukoz iste), açlık ketozisi, alkolik ketozis.</li>`;
+        }
+        etyoText += `<li><strong>Üremi</strong> — BUN/kreatinin iste.</li>`;
+        etyoText += `<li><strong>Toksik alkoller</strong> — methanol, ethylene glycol (osmolar gap, formik asit/glikolat).</li>`;
+        etyoText += `<li><strong>Salisilat</strong>, paraldehit, izoniazid, demir.</li>`;
+        etyoText += `<li><strong>Pediatride ek:</strong> doğuştan metabolizma hastalıkları (organik asidemi, MSUD, propionik/metilmalonik asidemi), pylor stenozu sonrası kompansatuvar (nadir).</li>`;
+        etyoText += `</ul>`;
+      }
+    } else {
+      etyoText += `<strong>Normal AG (hiperkloremik) asidoz nedenleri:</strong><ul>`;
+      etyoText += `<li><strong>GİS bikarbonat kaybı</strong> — ishal (en yaygın pediatrik neden), pankreatik fistül, üreterosigmoidostomi.</li>`;
+      etyoText += `<li><strong>Renal tübüler asidoz</strong> — tip 1 (distal, idrar pH &gt;5.5, K düşük), tip 2 (proksimal, Fankoni), tip 4 (hiperkalemik, hipoaldosteronizm).</li>`;
+      etyoText += `<li><strong>İlaç</strong> — asetazolamid, topiramat, spironolakton.</li>`;
+      etyoText += `<li><strong>Dilüsyonel</strong> — büyük hacim %0.9 NaCl resüsitasyonu (hiperkloremi).</li>`;
+      etyoText += `<li><strong>Erken kronik böbrek yetmezliği</strong>.</li>`;
+      etyoText += `</ul>`;
+      etyoText += `<div style="margin-top:8px;">UAG ile ayırt et: <a class="neighbor-link" href="https://osmancbuk58-cyber.github.io/tubul-cep/" target="_blank">Tübül Cep'e geç</a></div>`;
+    }
+  } else if (primary === 'Metabolik alkaloz') {
+    etyoText += `<strong>Metabolik alkaloz nedenleri:</strong><ul>`;
+    etyoText += `<li><strong>Klorürle düzelen</strong> (idrar Cl &lt;20): kusma, NG drenaj, diüretik (sonra), kistik fibroz.</li>`;
+    etyoText += `<li><strong>Klorüre dirençli</strong> (idrar Cl &gt;20): primer hiperaldosteronizm, Bartter, Gitelman, Cushing, ağır hipokalemi.</li>`;
+    etyoText += `<li><strong>İlaç</strong>: aktif diüretik, NaHCO3, kan transfüzyonu (sitrat), refeeding.</li>`;
+    if (isFinite(k) && k < 3.5) {
+      etyoText += `<li><strong>Eşlik eden hipokalemi</strong> (K <span class="num">${fmt(k)}</span>) — alkalozu sürdürür, eşzamanlı düzelt.</li>`;
+    }
+    etyoText += `</ul>`;
+  } else if (primary === 'Respiratuvar asidoz') {
+    etyoText += `<strong>Respiratuvar asidoz nedenleri (hipoventilasyon):</strong><ul>`;
+    etyoText += `<li><strong>CNS</strong>: sedasyon (opioid, BDZ), travma, infeksiyon, post-iktal.</li>`;
+    etyoText += `<li><strong>Nöromüsküler</strong>: Guillain-Barré, miyastenik kriz, SMA, kas distrofileri, botulizm, spinal kord travması.</li>`;
+    etyoText += `<li><strong>Üst havayolu</strong>: yabancı cisim, krup, epiglottit, anjioödem.</li>`;
+    etyoText += `<li><strong>Alt havayolu</strong>: status asthmaticus, bronşiolit, ARDS, pnömoni, pulmoner ödem.</li>`;
+    etyoText += `<li><strong>Toraks</strong>: pnömotoraks, ağır skolyoz, abdominal kompartman.</li>`;
+    etyoText += `<li><strong>Mekanik ventilasyon</strong>: yetersiz dakika ventilasyonu (kontrol et).</li>`;
+    etyoText += `</ul>`;
+  } else if (primary === 'Respiratuvar alkaloz') {
+    if (!etyoText.includes('Salisilat')) {  /* yukarda salisilat eklenmediyse */
+      etyoText += `<strong>Respiratuvar alkaloz nedenleri (hiperventilasyon):</strong><ul>`;
+    } else {
+      etyoText += `<strong>Diğer respiratuvar alkaloz nedenleri:</strong><ul>`;
+    }
+    etyoText += `<li><strong>Sepsis</strong> (erken faz — laktik asidoz öncesi).</li>`;
+    etyoText += `<li><strong>Hipoksemi</strong> — pnömoni, PE, yüksek irtifa.</li>`;
+    etyoText += `<li><strong>CNS</strong>: ateş, ağrı, ajitasyon, tümör, infeksiyon, travma.</li>`;
+    etyoText += `<li><strong>İlaç</strong>: salisilat, progesteron, kafein, teofilin.</li>`;
+    etyoText += `<li><strong>Hepatik yetmezlik</strong>: amonyak hiperventilasyon yapar.</li>`;
+    etyoText += `<li><strong>Anksiyete / panik / ağrı</strong> (dışlayıcı tanı).</li>`;
+    etyoText += `<li><strong>Mekanik ventilasyon</strong>: aşırı dakika ventilasyonu.</li>`;
+    etyoText += `</ul>`;
+  }
+
+  /* Ek refleksler */
+  let extra = '';
+  if (isFinite(lac) && lac > 4 && primary !== 'Normal') {
+    extra += `<div style="margin-top:10px;"><span class="badge crit">Laktat ${fmt(lac)}</span> Belirgin yüksek — sepsis, perfüzyon, ileal/mezenter iskemi, mitokondrial toksisite önceliği.</div>`;
+  } else if (isFinite(lac) && lac > 2 && lac <= 4) {
+    extra += `<div style="margin-top:10px;"><span class="badge warn">Laktat ${fmt(lac)}</span> Hafif yüksek — perfüzyon kontrolü, son yemek, lactate Ringer infüzyonu, hafif sepsis.</div>`;
+  }
+  if (isFinite(k) && k > 5.5 && isMetAsi) {
+    extra += `<div style="margin-top:10px;"><span class="badge warn">Hiperkalemi + asidoz</span> Tip 4 RTA (hipoaldosteronizm), akut böbrek yetmezliği, tümör lizis, rabdomiyoliz, hemoliz. EKG monitör.</div>`;
+  }
+  if (isFinite(k) && k < 3 && primary === 'Metabolik alkaloz') {
+    extra += `<div style="margin-top:10px;"><span class="badge warn">Hipokalemi + alkaloz</span> Birbirini destekler. Bartter, Gitelman, kusma, diüretik. K replase + alkaloz düzelir.</div>`;
+  }
+
+  document.getElementById('etyo-text').innerHTML = etyoText + extra;
+}
+
+/* ---------- event listeners ---------- */
+['ph', 'pco2', 'hco3', 'na', 'cl', 'k', 'alb', 'lac', 'glu', 'keton'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', analyze);
+  el.addEventListener('change', analyze);
+});
+
+function resetAll() {
+  ['ph', 'pco2', 'hco3', 'na', 'cl', 'k', 'alb', 'lac', 'glu'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('keton').value = '0';
+  document.getElementById('analysis').classList.remove('show');
+  document.getElementById('hint').style.display = 'block';
+}
+
+/* init */
+updateRefTable();
+</script>
+
+</body>
+</html>
